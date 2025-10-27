@@ -1,0 +1,70 @@
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.*
+*.coverprofile
+profile.cov
+go.work
+go.work.sum
+vendor/
+
+# Build Artifacts
+bin/
+tmp/
+*.log
+build-errors.log
+.air/
+
+# Environment & Configuration
+.env
+.env.local
+.env.*.local
+
+# IDEs & Editors
+.vscode/
+*.code-workspace
+.idea/
+*.iml
+*.iws
+*.ipr
+*.swp
+*.swo
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+*.sublime-project
+*.sublime-workspace
+
+# Operating System Files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.directory
+.Trash-*
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+*.pgsql
+*.pgdump
+
+# Project Specific
+task.md
+TODO.md
+notes.md
+site/
+testdata/temp/
+

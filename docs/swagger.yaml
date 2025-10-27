@@ -1,0 +1,318 @@
+basePath: /api
+definitions:
+  main.ErrorResponse:
+    properties:
+      error:
+        example: Bad request
+        type: string
+      message:
+        example: Invalid input provided
+        type: string
+    type: object
+  main.HealthCheckResponse:
+    properties:
+      environment:
+        example: production
+        type: string
+      status:
+        example: available
+        type: string
+      timestamp:
+        example: "2025-10-27T10:30:00Z"
+        type: string
+    type: object
+  main.MetadataResponse:
+    properties:
+      last_updated:
+        example: "2025-10-27"
+        type: string
+      total_cities:
+        example: 800
+        type: integer
+      total_states:
+        example: 37
+        type: integer
+    type: object
+  main.RefreshResponse:
+    properties:
+      cities_processed:
+        type: integer
+      duration:
+        type: string
+      errors:
+        items:
+          type: string
+        type: array
+      message:
+        type: string
+      states_processed:
+        type: integer
+      success:
+        type: boolean
+      timestamp:
+        type: string
+    type: object
+  store.City:
+    properties:
+      id:
+        type: integer
+      latitude:
+        type: string
+      longitude:
+        type: string
+      name:
+        type: string
+      state_id:
+        description: Omit in nested response
+        type: integer
+    type: object
+  store.State:
+    properties:
+      cities:
+        description: Nested cities
+        items:
+          $ref: '#/definitions/store.City'
+        type: array
+      id:
+        type: integer
+      latitude:
+        description: String to match API format
+        type: string
+      longitude:
+        description: String to match API format
+        type: string
+      name:
+        type: string
+      state_code:
+        description: e.g., "LA" for Lagos
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@example.com
+    name: API Support
+    url: https://github.com/dapoadedire/nigeria-states-cities-api/issues
+  description: A RESTful API providing Nigerian states and cities data with coordinates
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: https://github.com/dapoadedire/nigeria-states-cities-api
+  title: Nigeria States & Cities API
+  version: "1.0"
+paths:
+  /admin/sync:
+    post:
+      consumes:
+      - application/json
+      description: Fetches the latest Nigerian states and cities data from the GitHub
+        repository and updates the database
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Data sync successful
+          schema:
+            $ref: '#/definitions/main.RefreshResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Sync states and cities data from GitHub
+      tags:
+      - admin
+  /cities:
+    get:
+      consumes:
+      - application/json
+      description: Get all cities in Nigeria
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of all cities
+          schema:
+            items:
+              $ref: '#/definitions/store.City'
+            type: array
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Get all cities
+      tags:
+      - cities
+  /cities/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get a specific city by city ID
+      parameters:
+      - description: City ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: City details
+          schema:
+            $ref: '#/definitions/store.City'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "404":
+          description: City not found
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Get a single city by ID
+      tags:
+      - cities
+  /health:
+    get:
+      consumes:
+      - application/json
+      description: Get the health status of the API
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Health check response
+          schema:
+            $ref: '#/definitions/main.HealthCheckResponse'
+        "503":
+          description: Service unavailable
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Health check
+      tags:
+      - health
+  /metadata:
+    get:
+      consumes:
+      - application/json
+      description: Get statistics about the API including total states and cities
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: API metadata
+          schema:
+            $ref: '#/definitions/main.MetadataResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Get API metadata
+      tags:
+      - metadata
+  /states:
+    get:
+      consumes:
+      - application/json
+      description: Get all states with nested cities, optionally filter by state name
+        using query parameter
+      parameters:
+      - description: State name to filter by (case-insensitive)
+        in: query
+        name: name
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of states with cities
+          schema:
+            items:
+              $ref: '#/definitions/store.State'
+            type: array
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Get all Nigerian states with cities
+      tags:
+      - states
+  /states/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get a specific state with its cities by state ID
+      parameters:
+      - description: State ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: State with cities
+          schema:
+            $ref: '#/definitions/store.State'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "404":
+          description: State not found
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Get a single state by ID
+      tags:
+      - states
+  /states/{id}/cities:
+    get:
+      consumes:
+      - application/json
+      description: Get all cities belonging to a specific state by state ID
+      parameters:
+      - description: State ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of cities
+          schema:
+            items:
+              $ref: '#/definitions/store.City'
+            type: array
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "404":
+          description: State not found
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Get cities for a specific state
+      tags:
+      - states
+schemes:
+- http
+- https
+swagger: "2.0"

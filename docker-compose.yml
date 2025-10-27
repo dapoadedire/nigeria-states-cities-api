@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:18.0
+    container_name: nigeria-states-cities-api-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nigeria_states_cities_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nigeria-states-cities-api-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  nigeria-states-cities-api-network:
+    driver: bridge
